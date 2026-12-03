@@ -41,6 +41,7 @@
           linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px) 0 0/100% 64px,#050505}
   .lane-item{position:absolute;left:0;top:0;white-space:nowrap;font-weight:700;will-change:transform;
              padding:.15em .55em;border-radius:.4em;line-height:1.25}
+  .lane-item .prog{font-family:var(--mono);font-size:.62em;font-weight:700;margin-right:.55em;padding:.08em .4em;border:2px solid currentColor;border-radius:.35em;vertical-align:.12em;opacity:.9}
   .lane-item .who{font-family:var(--mono);font-weight:700;font-size:.55em;opacity:.7;margin-left:.6em}
   .lane-item.fresh{background:rgba(255,255,255,.06);box-shadow:0 0 0 2px currentColor inset}
   .lane-item.replay{opacity:.38}
@@ -60,6 +61,9 @@
         opacity:0;transform:translateY(14px);animation:pop .45s ease forwards}
   .card:nth-child(3n+2){border-left-color:var(--blue)}
   .card:nth-child(3n+3){border-left-color:var(--yellow)}
+  .card .ptag{display:inline-block;margin-bottom:.9vh;font-family:var(--mono);font-size:.62em;font-weight:700;color:#000;background:var(--green);padding:.15em .5em;border-radius:6px}
+  .card:nth-child(3n+2) .ptag{background:var(--blue)}
+  .card:nth-child(3n+3) .ptag{background:var(--yellow)}
   .card small{display:block;margin-top:.8vh;font-family:var(--mono);font-size:.6em;color:var(--dim);font-weight:700}
   @keyframes pop{to{opacity:1;transform:none}}
 
@@ -150,8 +154,16 @@
   <div class="wtimer"><span>남은 시간</span><span id="wTimer">--:--</span></div>
   <div class="closed hidden" id="wClosed">시간이 끝나 모아 보기 중입니다. 지금 보내도 화면에 추가됩니다.</div>
 
+  <label class="f" for="wProg">써 본 프로그램 (대략이라도 좋아요)</label>
+  <input class="t" id="wProg" maxlength="20" placeholder="예) 타워디펜스, 프롬프트 공방">
+  <div class="chips" id="progChips">
+    <button type="button">혼합물 분리 타워디펜스</button>
+    <button type="button">프롬프트 공방</button>
+    <button type="button">AI 로봇 시뮬레이터</button>
+  </div>
+
   <label class="f" for="wText">한 줄 후기</label>
-  <textarea id="wText" maxlength="50" placeholder="예) 타워디펜스 게임, 우리 반 과학 시간에 바로 쓸 수 있겠어요"></textarea>
+  <textarea id="wText" maxlength="50" placeholder="예) 우리 반 과학 시간에 바로 써 보고 싶어요"></textarea>
   <div class="cnt"><span id="wCnt">0</span> / 50</div>
   <div class="chips" id="chips">
     <button type="button">바로 수업에 써 보고 싶어요</button>
@@ -2500,16 +2512,16 @@ const FIREBASE_CONFIG = {
 const DEFAULT_MINUTES = 5;     // 기본 제한 시간(분)
 const MAX_LEN = 50;            // 한 줄 최대 글자 수
 const SAMPLE = [
-  "타워디펜스로 혼합물 분리 복습하면 애들 난리 나겠다",
-  "프롬프트 공방, 내일 4학년 수업에 바로 써 볼게요",
-  "AI 로봇 시뮬레이터 질문이 생각보다 깊어서 놀람",
-  "이걸 선생님이 직접 만들었다는 게 제일 충격",
-  "업무용 도구도 하나 만들어 보고 싶어졌어요",
-  "QR 한 번으로 바로 열리니까 수업 흐름이 안 끊기네요",
-  "우리 학교 통합학급에도 꼭 필요한 자료",
-  "코딩 몰라도 된다는 말, 이제 좀 믿겨요",
-  "AI잇다에 제 것도 올려 볼게요!",
-  "학생 이름 안 받는 구조라 개인정보 걱정이 덜하네요"
+  ["혼합물 분리 타워디펜스", "단원 복습으로 쓰면 애들 난리 나겠다"],
+  ["프롬프트 공방", "내일 4학년 수업에 바로 써 볼게요"],
+  ["AI 로봇 시뮬레이터", "질문이 생각보다 깊어서 놀람"],
+  ["타워디펜스", "이걸 선생님이 직접 만들었다는 게 제일 충격"],
+  ["", "업무용 도구도 하나 만들어 보고 싶어졌어요"],
+  ["프롬프트 공방", "QR 한 번으로 바로 열리니까 수업 흐름이 안 끊기네요"],
+  ["AI잇다 작품", "우리 학교 통합학급에도 꼭 필요한 자료"],
+  ["", "코딩 몰라도 된다는 말, 이제 좀 믿겨요"],
+  ["AI 로봇 시뮬레이터", "도덕 시간 토론 주제로 딱이에요"],
+  ["TPICKS 웹도구", "학생 이름 안 받는 구조라 개인정보 걱정이 덜하네요"]
 ];
 
 /* ---------- 공통 ---------- */
@@ -2538,7 +2550,7 @@ async function createStore() {
       demo: false,
       onMessage(cb) { msgs.limitToLast(300).on("child_added", (snap) => cb({ id: snap.key, ...snap.val() })); },
       onClear(cb) { msgs.on("value", (snap) => { if (!snap.exists()) cb(); }); },
-      send(m) { return msgs.push({ text: m.text, name: m.name || "", ts: firebase.database.ServerValue.TIMESTAMP }); },
+      send(m) { return msgs.push({ text: m.text, prog: m.prog || "", name: m.name || "", ts: firebase.database.ServerValue.TIMESTAMP }); },
       clear() { return msgs.remove(); },
       onState(cb) { state.on("value", (snap) => cb(snap.val())); },
       setState(s) { return state.set(s); }
@@ -2561,7 +2573,7 @@ async function createStore() {
     onMessage(cb) { msgCbs.push(cb); read().forEach(cb); },
     onClear(cb) { clearCbs.push(cb); },
     send(m) {
-      const item = { id: Date.now() + "-" + Math.random().toString(36).slice(2, 7), text: m.text, name: m.name || "", ts: Date.now() };
+      const item = { id: Date.now() + "-" + Math.random().toString(36).slice(2, 7), text: m.text, prog: m.prog || "", name: m.name || "", ts: Date.now() };
       const a = read(); a.push(item); write(a.slice(-300));
       msgCbs.forEach((f) => f(item)); ch && ch.postMessage({ type: "msg", m: item });
       return Promise.resolve();
@@ -2625,6 +2637,7 @@ async function initScreen(store) {
     el.style.fontSize = fs + "px";
     el.style.color = COLORS[colorIdx++ % COLORS.length];
     el.style.top = (10 + lane * laneH + (laneH - fs * 1.35) / 2) + "px";
+    if (m.prog) { const pg = document.createElement("span"); pg.className = "prog"; pg.textContent = m.prog; el.appendChild(pg); }
     const t = document.createElement("span"); t.textContent = m.text; el.appendChild(t);
     if (m.name) { const w = document.createElement("span"); w.className = "who"; w.textContent = "— " + m.name; el.appendChild(w); }
     stage.insertBefore(el, $("qrbox"));
@@ -2641,7 +2654,8 @@ async function initScreen(store) {
   function addCard(m, i) {
     const c = document.createElement("div"); c.className = "card";
     c.style.animationDelay = Math.min(i, 40) * 60 + "ms";
-    c.textContent = m.text;
+    if (m.prog) { const pg = document.createElement("span"); pg.className = "ptag"; pg.textContent = m.prog; c.appendChild(pg); c.appendChild(document.createElement("br")); }
+    c.appendChild(document.createTextNode(m.text));
     if (m.name) { const s = document.createElement("small"); s.textContent = "— " + m.name; c.appendChild(s); }
     wallEl.appendChild(c);
   }
@@ -2658,7 +2672,7 @@ async function initScreen(store) {
 
   store.onMessage((m) => {
     if (!m || !m.text || seen.has(m.id)) return;
-    seen.add(m.id); all.push({ id: m.id, text: clean(m.text), name: clean(m.name).slice(0, 10) });
+    seen.add(m.id); all.push({ id: m.id, text: clean(m.text), prog: clean(m.prog).slice(0, 20), name: clean(m.name).slice(0, 10) });
     refreshCount();
     if (state.phase === "wall") addCard(all[all.length - 1], 0);
     else { fly(all[all.length - 1]); lastFresh = Date.now(); }
@@ -2711,7 +2725,7 @@ async function initScreen(store) {
     else setState({ phase: "wall", total: state.total, remain: 0 });
   }
   function toggleQR() { laneFree = []; const h = $("qrbox").classList.toggle("hidden"); $("cQR").textContent = h ? "QR 보이기 (Q)" : "QR 숨기기 (Q)"; }
-  function demo() { const s = SAMPLE[Math.floor(Math.random() * SAMPLE.length)]; store.send({ text: s, name: Math.random() < .5 ? "" : ["김쌤", "이쌤", "박쌤", "최쌤"][Math.floor(Math.random() * 4)] }); }
+  function demo() { const s = SAMPLE[Math.floor(Math.random() * SAMPLE.length)]; store.send({ prog: s[0], text: s[1], name: Math.random() < .5 ? "" : ["김쌤", "이쌤", "박쌤", "최쌤"][Math.floor(Math.random() * 4)] }); }
 
   $("cStart").onclick = toggleStart;
   $("cWall").onclick = toggleWall;
@@ -2748,8 +2762,9 @@ async function initScreen(store) {
 /* ======================= 휴대폰 작성 화면 ======================= */
 async function initWrite(store) {
   $("write").classList.remove("hidden");
-  const text = $("wText"), name = $("wName"), send = $("wSend");
-  try { name.value = localStorage.getItem("danmaku:name") || ""; } catch (e) {}
+  const text = $("wText"), name = $("wName"), prog = $("wProg"), send = $("wSend");
+  try { name.value = localStorage.getItem("danmaku:name") || ""; prog.value = localStorage.getItem("danmaku:prog") || ""; } catch (e) {}
+  document.querySelectorAll("#progChips button").forEach((b) => b.onclick = () => { prog.value = b.textContent; text.focus(); });
   let state = null, cooling = false;
 
   const update = () => { $("wCnt").textContent = text.value.length; send.disabled = cooling || !clean(text.value); };
@@ -2758,12 +2773,12 @@ async function initWrite(store) {
 
   send.onclick = async () => {
     const t = clean(text.value); if (!t) return;
-    const n = clean(name.value).slice(0, 10);
-    try { localStorage.setItem("danmaku:name", n); } catch (e) {}
+    const n = clean(name.value).slice(0, 10), pg = clean(prog.value).slice(0, 20);
+    try { localStorage.setItem("danmaku:name", n); localStorage.setItem("danmaku:prog", pg); } catch (e) {}
     cooling = true; update();
-    try { await store.send({ text: t, name: n }); }
+    try { await store.send({ prog: pg, text: t, name: n }); }
     catch (e) { alert("전송에 실패했어요. 와이파이를 확인한 뒤 다시 눌러 주세요."); cooling = false; update(); return; }
-    const li = document.createElement("li"); li.textContent = t; $("wMine").prepend(li); $("wMineBox").classList.remove("hidden");
+    const li = document.createElement("li"); li.textContent = (pg ? "[" + pg + "] " : "") + t; $("wMine").prepend(li); $("wMineBox").classList.remove("hidden");
     text.value = ""; const tt = $("toast"); tt.classList.add("show"); setTimeout(() => tt.classList.remove("show"), 1600);
     setTimeout(() => { cooling = false; update(); }, 3000);   // 연속 전송 방지 3초
   };
