@@ -42,6 +42,8 @@
   .site .no{display:inline-block;font-family:var(--mono);font-size:.75em;color:#000;background:var(--blue);border-radius:5px;padding:0 .35em;margin-right:.4em;vertical-align:.1em}
   .sites.top .site .no{background:var(--green)}
   #screen.is-wall .sites,#screen.no-sites .sites{display:none}
+  /* 줄을 숨겨도 무대가 가운데 1fr 칸을 지키도록 칸 번호를 고정 */
+  #screen>.topbar{grid-row:1} #sitesTop{grid-row:2} #stage{grid-row:3} #sitesBottom{grid-row:4} #screen>.controls{grid-row:5}
   .topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:2vw;padding:3.2vh 4vw 1.5vh}
   .eyebrow{font-family:var(--mono);font-weight:700;color:var(--green);font-size:clamp(12px,1.5vw,28px)}
   .org{font-family:var(--mono);font-weight:700;color:var(--blue);font-size:clamp(11px,1.3vw,24px);margin-bottom:1.2vh}
