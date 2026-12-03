@@ -107,7 +107,7 @@
   .wtimer span:last-child{font-size:22px;color:var(--green)}
   label.f{display:block;font-size:14px;font-weight:700;margin:18px 0 8px;color:var(--text)}
   textarea,input.t{width:100%;background:#0d0d0d;color:var(--text);border:2px solid #3a3a3a;border-radius:12px;padding:14px;font:inherit;font-size:18px;line-height:1.45}
-  textarea{min-height:110px;resize:none}
+  textarea{min-height:150px;resize:none}
   textarea:focus,input.t:focus{outline:none;border-color:var(--green)}
   .cnt{text-align:right;font-family:var(--mono);font-size:13px;color:var(--dim);margin-top:6px}
   .send{margin-top:20px;width:100%;padding:16px;border:none;border-radius:12px;background:var(--green);color:#000;font-size:18px;font-weight:800}
@@ -186,8 +186,8 @@
   </div>
 
   <label class="f" for="wText">한 줄 후기</label>
-  <textarea id="wText" maxlength="50" placeholder="예) 우리 반 과학 시간에 바로 써 보고 싶어요"></textarea>
-  <div class="cnt"><span id="wCnt">0</span> / 50</div>
+  <textarea id="wText" maxlength="200" placeholder="예) 우리 반 과학 시간에 바로 써 보고 싶어요"></textarea>
+  <div class="cnt"><span id="wCnt">0</span> / 200</div>
   <div class="chips" id="chips">
     <button type="button">바로 수업에 써 보고 싶어요</button>
     <button type="button">나도 만들어 보고 싶어졌어요</button>
@@ -2533,7 +2533,8 @@ const FIREBASE_CONFIG = {
 };
 */
 const DEFAULT_MINUTES = 5;     // 기본 제한 시간(분)
-const MAX_LEN = 50;            // 한 줄 최대 글자 수
+const MAX_LEN = 200;           // 후기 최대 글자 수
+const FLY_LEN = 60;            // 흘러가는 화면에 보이는 글자 수 (넘으면 … 표시, 모아 보기에는 전체)
 const SAMPLE = [
   ["혼합물 분리 타워디펜스", "단원 복습으로 쓰면 애들 난리 나겠다"],
   ["프롬프트 공방", "내일 4학년 수업에 바로 써 볼게요"],
@@ -2692,7 +2693,7 @@ async function initScreen(store) {
     el.style.color = COLORS[colorIdx++ % COLORS.length];
     el.style.top = (10 + lane * laneH + (laneH - fs * 1.35) / 2) + "px";
     if (m.prog) { const pg = document.createElement("span"); pg.className = "prog"; pg.textContent = m.prog; el.appendChild(pg); }
-    const t = document.createElement("span"); t.textContent = m.text; el.appendChild(t);
+    const t = document.createElement("span"); t.textContent = m.text.length > FLY_LEN ? m.text.slice(0, FLY_LEN) + "…" : m.text; el.appendChild(t);
     if (m.name) { const w = document.createElement("span"); w.className = "who"; w.textContent = "— " + m.name; el.appendChild(w); }
     stage.appendChild(el);
 
