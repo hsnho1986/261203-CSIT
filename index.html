@@ -24,7 +24,24 @@
   .hidden{display:none!important}
 
   /* ---------- 프로젝터 화면 ---------- */
-  #screen{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
+  #screen{position:fixed;inset:0;display:grid;grid-template-rows:auto auto 1fr auto auto;overflow:hidden}
+  /* 사이트 QR 줄: QR 사이를 QR 너비의 2배 이상 띄워 휴대폰 카메라가 한 번에 하나만 잡도록 */
+  .sites{display:grid;align-items:center;margin:0 4vw;padding:1.2vh 0}
+  .sites.top{grid-template-columns:repeat(4,1fr)}
+  .sites.bottom{grid-template-columns:repeat(3,1fr) auto;column-gap:2vw}
+  #sitesBottom .qrbox{position:static;flex-direction:row;gap:1vw;padding:8px 14px 8px 8px;box-shadow:0 0 0 4px var(--green),0 0 22px rgba(113,255,136,.45)}
+  #sitesBottom .qrbox svg{width:clamp(72px,7.4vw,142px)!important}
+  #sitesBottom .qrbox span{font-family:var(--sans);font-weight:800;font-size:clamp(13px,1.35vw,26px);line-height:1.25;color:#111}
+  #sitesBottom .qrbox span small{display:block;font-family:var(--mono);font-size:.62em;color:#333;margin-top:.4vh}
+  .site{display:flex;align-items:center;gap:1vw;min-width:0}
+  .site .q{flex:none;background:#fff;border-radius:10px;padding:8px;line-height:0}
+  .site .q svg{display:block;width:clamp(64px,6.6vw,128px)!important;height:auto!important}
+  .site .tx{min-width:0}
+  .site .nm{font-weight:800;font-size:clamp(13px,1.35vw,26px);line-height:1.2}
+  .site .ds{font-family:var(--mono);font-weight:700;color:var(--dim);font-size:clamp(10px,.85vw,16px);margin-top:.5vh;line-height:1.3}
+  .site .no{display:inline-block;font-family:var(--mono);font-size:.75em;color:#000;background:var(--blue);border-radius:5px;padding:0 .35em;margin-right:.4em;vertical-align:.1em}
+  .sites.top .site .no{background:var(--green)}
+  #screen.is-wall .sites,#screen.no-sites .sites{display:none}
   .topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:2vw;padding:3.2vh 4vw 1.5vh}
   .eyebrow{font-family:var(--mono);font-weight:700;color:var(--green);font-size:clamp(12px,1.5vw,28px)}
   .org{font-family:var(--mono);font-weight:700;color:var(--blue);font-size:clamp(11px,1.3vw,24px);margin-bottom:1.2vh}
@@ -51,7 +68,7 @@
   .qrbox svg,.qrbox img{display:block;width:clamp(90px,11vw,210px)!important;height:auto!important}
   .qrbox span{font-family:var(--mono);font-weight:700;color:#111;font-size:clamp(10px,1vw,18px)}
   .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4vh;
-         color:var(--dim);font-family:var(--mono);font-size:clamp(14px,1.8vw,34px);text-align:center;padding:0 16vw 0 4vw}
+         color:var(--dim);font-family:var(--mono);font-size:clamp(14px,1.8vw,34px);text-align:center;padding:0 4vw}
   .empty b{color:var(--green)}
 
   /* 모아 보기 */
@@ -122,14 +139,18 @@
     </div>
   </header>
 
+  <section class="sites top" id="sitesTop" aria-label="교사 제작 프로그램 사이트"></section>
+
   <main class="stage" id="stage">
     <div class="empty" id="sEmpty">
       <div>휴대폰으로 오른쪽 아래 <b>QR</b>을 찍고</div>
-      <div>써 본 프로그램에 대한 <b>한 줄</b>을 보내 주세요</div>
+      <div>써 본 프로그램에 대한 간단한 <b>느낌이나 인사이트, 피드백</b> 등을 공유해주세요.</div>
     </div>
     <div class="wall hidden" id="sWall"></div>
-    <div class="qrbox" id="qrbox"><div id="qr"></div><span>한 줄 남기기</span></div>
+    <div class="qrbox" id="qrbox"><div id="qr"></div><span>📝 후기<br>보내기<small>써 보고 남기기</small></span></div>
   </main>
+
+  <section class="sites bottom" id="sitesBottom" aria-label="AI잇다 등록작 바로 체험"></section>
 
   <nav class="controls" id="controls" aria-label="진행 도구">
     <span class="badge hidden" id="demoBadge">데모 모드</span>
@@ -139,6 +160,7 @@
     <button id="cFlow" class="hidden">다시 흐르기 (W)</button>
     <span class="sep"></span>
     <button id="cQR">QR 숨기기 (Q)</button>
+    <button id="cSites">사이트 QR 숨기기 (S)</button>
     <button id="cDemo" class="hidden">샘플 후기 넣기 (D)</button>
     <button class="danger" id="cReset">전체 지우기</button>
   </nav>
@@ -2604,6 +2626,37 @@ async function initScreen(store) {
   try { const q = qrcode(0, "M"); q.addData(writeURL); q.make(); $("qr").innerHTML = q.createSvgTag({ cellSize: 8, margin: 0 }); }
   catch (e) { $("qr").textContent = writeURL; }
 
+  // 사이트 QR 7개 (위 4개: 플랫폼, 아래 3개: AI잇다 등록작)
+  const SITES_TOP = [
+    { name: "AI잇다", desc: "충남 선생님들의 바이브코딩 작품", url: "https://csit-vibe.vercel.app/" },
+    { name: "티픽스 TPICKS", desc: "교실 웹도구·AI 트렌드 모음", url: "https://tpicks.kr/" },
+    { name: "도름스 DoRms", desc: "앱·자료 약 1,050개", url: "https://dorms.school/" },
+    { name: "틸더스 Tuilders", desc: "수업·업무 앱 약 200개", url: "https://tuilders.com/" }
+  ];
+  const SITES_BOTTOM = [
+    { name: "혼합물 분리 타워디펜스", desc: "초5 과학", url: "https://towerdefencenamu3.netlify.app/" },
+    { name: "프롬프트 공방", desc: "바이브코딩 · 초4·5", url: "https://stellar-sunshine-19fd1f.netlify.app/" },
+    { name: "AI 로봇과 관계 맺기", desc: "초6 도덕 · AI윤리", url: "https://xn--ob0bp9f1za311cqqcfue.kr/" }
+  ];
+  function renderSites(el, list, start) {
+    list.forEach((s, i) => {
+      const d = document.createElement("div"); d.className = "site";
+      const q = document.createElement("div"); q.className = "q";
+      try { const qr = qrcode(0, "M"); qr.addData(s.url); qr.make(); q.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2 }); }
+      catch (e) { q.textContent = s.url; }
+      const tx = document.createElement("div"); tx.className = "tx";
+      const nm = document.createElement("div"); nm.className = "nm";
+      const no = document.createElement("span"); no.className = "no"; no.textContent = start + i;
+      nm.appendChild(no); nm.appendChild(document.createTextNode(s.name));
+      const ds = document.createElement("div"); ds.className = "ds"; ds.textContent = s.desc;
+      tx.appendChild(nm); tx.appendChild(ds); d.appendChild(q); d.appendChild(tx); el.appendChild(d);
+    });
+  }
+  renderSites($("sitesTop"), SITES_TOP, 1);
+  renderSites($("sitesBottom"), SITES_BOTTOM, 5);
+  $("sitesBottom").appendChild($("qrbox"));   // 후기 QR은 아래 줄 오른쪽 끝에, 초록 테두리로 구분
+  function toggleSites() { laneFree = []; const off = $("screen").classList.toggle("no-sites"); $("cSites").textContent = off ? "사이트 QR 보이기 (S)" : "사이트 QR 숨기기 (S)"; }
+
   const stage = $("stage"), wallEl = $("sWall"), emptyEl = $("sEmpty");
   const all = []; const seen = new Set();
   let state = { phase: "ready", total: DEFAULT_MINUTES * 60000, remain: DEFAULT_MINUTES * 60000 };
@@ -2611,7 +2664,7 @@ async function initScreen(store) {
   let colorIdx = 0, laneFree = [], lastFresh = Date.now();
 
   function lanes() {
-    const qr = $("qrbox"), qrH = qr.classList.contains("hidden") ? 0 : qr.offsetHeight + 24;
+    const qr = $("qrbox"), qrH = (!stage.contains(qr) || qr.classList.contains("hidden")) ? 0 : qr.offsetHeight + 24;
     const h = stage.clientHeight - qrH, laneH = Math.max(48, Math.round(stage.clientHeight / 8));
     const n = Math.max(3, Math.floor((h - 20) / laneH));
     if (laneFree.length !== n) laneFree = new Array(n).fill(0);
@@ -2641,7 +2694,7 @@ async function initScreen(store) {
     if (m.prog) { const pg = document.createElement("span"); pg.className = "prog"; pg.textContent = m.prog; el.appendChild(pg); }
     const t = document.createElement("span"); t.textContent = m.text; el.appendChild(t);
     if (m.name) { const w = document.createElement("span"); w.className = "who"; w.textContent = "— " + m.name; el.appendChild(w); }
-    stage.insertBefore(el, $("qrbox"));
+    stage.appendChild(el);
 
     const W = stage.clientWidth, ew = el.offsetWidth;
     const dist = W + ew + 40, dur = dist / SPEED * 1000;
@@ -2692,6 +2745,7 @@ async function initScreen(store) {
   /* --- 타이머/단계 --- */
   function applyPhase() {
     const isWall = state.phase === "wall";
+    $("screen").classList.toggle("is-wall", isWall); laneFree = [];
     wallEl.classList.toggle("hidden", !isWall);
     $("cWall").classList.toggle("hidden", isWall);
     $("cFlow").classList.toggle("hidden", !isWall);
@@ -2730,6 +2784,7 @@ async function initScreen(store) {
 
   $("cStart").onclick = toggleStart;
   $("cWall").onclick = toggleWall;
+  $("cSites").onclick = toggleSites;
   $("cFlow").onclick = toggleWall;
   $("cQR").onclick = toggleQR;
   $("cDemo").onclick = demo;
@@ -2742,6 +2797,7 @@ async function initScreen(store) {
     if (e.code === "Space") { e.preventDefault(); toggleStart(); }
     if (e.key === "w" || e.key === "W") toggleWall();
     if (e.key === "q" || e.key === "Q") toggleQR();
+    if (e.key === "s" || e.key === "S") toggleSites();
     if ((e.key === "d" || e.key === "D") && store.demo) demo();
   });
 
